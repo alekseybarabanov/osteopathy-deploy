@@ -97,35 +97,33 @@ services:
         #limits:
         #  cpus: '0.1'
         #  memory: 1G
-  # pg-backup, pgadmin, dbeaver отключены при развёртывании на Pi (2026-10-27):
-  # код pg-backup утерян, админки БД не нужны
-  #pg-backup:
-  #  container_name: backup
-  #  build: ${OSTEOPATHY_BACKUP_DIR}/
-  #  depends_on:
-  #    postgres:
-  #      condition: service_healthy
-  #  environment:
-  #    TZ: "Asia/Almaty"
-  #    PGHOST: postgres
-  #    PGPORT: 5432
-  #    PGDATABASE: ${POSTGRES_DB}
-  #    PGUSER: ${POSTGRES_USER}
-  #    PGPASSWORD: ${POSTGRES_PASSWORD}
-  #    PGSCHEMA: ${POSTGRES_SCHEMA}
-  #    TABLES: "audit patient visit"
-  #    CRON_SCHEDULE: "0 2 * * *"
-  #    ARCHIVE_FORMAT: "tar.gz"          # или "zip"
-  #    COMPRESS_INDIVIDUAL: "false"       # сжимать каждую таблицу отдельно
-  #    KEEP_CSV: "false"                  # оставлять .csv рядом с .csv.gz
-  #    RETAIN_COUNT: "10"                # хранить 10 последних архивов
-  #    STARTUP_BACKUP: "true"            # запуск бэкапа при старте контейнера
-  #  volumes:
-  #    - ${PG_ARCHIVE_DIR}:/backup        
-  #  secrets:
-  #    - DB
-  #    - DB_USER
-  #    - DB_PASSWORD
+  # pgadmin, dbeaver отключены при развёртывании на Pi (2026-10-27): админки БД не нужны.
+  # pg-backup восстановлен 2026-12-07, код — ./pg-backup (CSV по таблицам + pg_dump -Fc).
+  pg-backup:
+    container_name: backup
+    build: ./pg-backup
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      TZ: "Asia/Almaty"
+      PGHOST: postgres
+      PGPORT: 5432
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGSCHEMA: ${POSTGRES_SCHEMA}
+      TABLES: "audit patient visit"
+      CRON_SCHEDULE: "0 2 * * *"
+      ARCHIVE_FORMAT: "tar.gz"
+      COMPRESS_INDIVIDUAL: "false"       # сжимать каждую таблицу отдельно
+      KEEP_CSV: "false"                  # оставлять .csv рядом с .csv.gz
+      RETAIN_COUNT: "10"                 # хранить 10 последних архивов
+      STARTUP_BACKUP: "true"             # бэкап при старте контейнера
+      BACKUP_UID: "1000"                 # владелец архивов на хосте (aab_pi)
+    volumes:
+      - ${PG_ARCHIVE_DIR}:/backup
   #pgadmin:
   #  container_name: pgadmin
   #  image: dpage/pgadmin4:8.2
