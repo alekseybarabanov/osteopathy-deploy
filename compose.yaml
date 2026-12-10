@@ -31,7 +31,7 @@ services:
       SPRING_JPA_PROPERTIES_HIBERNATE_SHOWSQL: false
   postgres:
     container_name: postgres
-    image: postgres:16.1-alpine3.18
+    build: ./postgres
     restart: unless-stopped
     command:
       - "postgres"
